@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GreenStats Dashboard</title>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+
+      header {
+        border-bottom: 1px solid #1e293b;
+        padding: 16px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #0f172a;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        background: #10b981;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .time-toggle {
+        display: inline-flex;
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 999px;
+        padding: 4px;
+      }
+
+      .time-toggle button {
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .time-toggle button.active {
+        background: #10b981;
+        color: #0f172a;
+        font-weight: 600;
+      }
+
+      /* 3-wide grid */
+      .grid {
+        display: grid;
+        gap: 20px;
+        padding: 24px;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      }
+
+      .card {
+        background: linear-gradient(to bottom, #1e293b, #0f172a);
+        border: 1px solid #1e293b;
+        border-radius: 16px;
+        padding: 20px;
+        position: relative;
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .icon-box {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #0f172a;
+        border: 1px solid #334155;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #10b981;
+      }
+
+      .title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-top: 12px;
+        color: #cbd5e1;
+      }
+
+      .desc {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 2px;
+      }
+
+      .trend {
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid;
+      }
+
+      .trend.pos {
+        color: #6ee7b7;
+        border-color: #10b981;
+        background: rgba(16, 185, 129, 0.1);
+      }
+
+      .trend.neg {
+        color: #fca5a5;
+        border-color: #f87171;
+        background: rgba(248, 113, 113, 0.1);
+      }
+
+      .main-value {
+        font-size: 28px;
+        font-weight: 600;
+        margin-top: 12px;
+      }
+
+      .progress {
+        width: 100%;
+        height: 6px;
+        background: #1e293b;
+        border-radius: 999px;
+        margin-top: 10px;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(to right, #34d399, #10b981, #6ee7b7);
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <i
+            data-lucide="flag"
+            style="width: 18px; height: 18px; color: #0f172a"
+          ></i>
+        </div>
+        <div>
+          <div style="font-size: 12px; letter-spacing: 3px; color: #94a3b8">
+            GREENSTATS
+          </div>
+          <div style="font-size: 11px; color: #64748b">
+            Golf Performance Analytics
+          </div>
+        </div>
+      </div>
+
+      <div class="time-toggle">
+        <button id="btn-mtd" class="active">MTD</button>
+        <button id="btn-ytd">YTD</button>
+      </div>
+    </header>
+
+    <div class="grid" id="stats-grid"></div>
+
+    <script>
+      lucide.createIcons();
+
+      const descriptions = {
+        fairwaysHit: "Percentage of tee shots landing in the fairway.",
+        gir: "Greens reached in regulation for scoring chances.",
+        putts: "Average number of putts per round.",
+        score: "Your scoring average relative to par.",
+        pars: "Average pars made per round.",
+        birdies: "Average birdies made per round.",
+        longDrive: "Longest recorded drive distance.",
+        speedStix: "Clubhead speed or training index.",
+      };
+
+      const data = {
+        MTD: {
+          fairwaysHit: { value: 62, trend: "+2% vs last month" },
+          gir: { value: 54, trend: "+3% vs last month" },
+          putts: { value: 30.2, trend: "-0.8 vs last month" },
+          score: { value: "79.4 / +7.4", trend: "-1.2 vs last month" },
+          pars: { value: 10.2, trend: "+0.4 vs last month" },
+          birdies: { value: 1.8, trend: "+0.3 vs last month" },
+          longDrive: { value: "295 yds", trend: "+8 yds" },
+          speedStix: { value: "114 mph", trend: "+2 mph" },
+        },
+        YTD: {
+          fairwaysHit: { value: 58, trend: "+1% vs last year" },
+          gir: { value: 50, trend: "+2% vs last year" },
+          putts: { value: 31.5, trend: "-0.4 vs last year" },
+          score: { value: "81.2 / +9.2", trend: "-0.6 vs last year" },
+          pars: { value: 9.6, trend: "+0.2 vs last year" },
+          birdies: { value: 1.4, trend: "+0.1 vs last year" },
+          longDrive: { value: "312 yds", trend: "+5 yds" },
+          speedStix: { value: "112 mph", trend: "+1 mph" },
+        },
+      };
+
+      const icons = {
+        fairwaysHit: "target",
+        gir: "disc",
+        putts: "clipboard-list",
+        score: "circle",
+        pars: "circle",
+        birdies: "star",
+        longDrive: "wind",
+        speedStix: "activity",
+      };
+
+      function render(timeframe) {
+        const grid = document.getElementById("stats-grid");
+        grid.innerHTML = "";
+
+        const stats = data[timeframe];
+
+        Object.entries(stats).forEach(([key, stat]) => {
+          const positive = stat.trend.trim().startsWith("+");
+
+          const card = document.createElement("div");
+          card.className = "card";
+
+          card.innerHTML = `
+                <div class="card-header">
+                    <div class="icon-box">
+                        <i data-lucide="${icons[key]}" width="18" height="18"></i>
+                    </div>
+                    <span class="trend ${positive ? "pos" : "neg"}">${stat.trend}</span>
+                </div>
+
+                <div class="title">${formatTitle(key)}</div>
+                <div class="desc">${descriptions[key]}</div>
+
+                <div class="main-value">${stat.value}</div>
+
+                ${
+                  typeof stat.value === "number"
+                    ? `<div class="progress"><div class="progress-bar" style="width:${stat.value}%"></div></div>`
+                    : ""
+                }
+            `;
+
+          grid.appendChild(card);
+        });
+
+        lucide.createIcons();
+      }
+
+      function formatTitle(key) {
+        return key
+          .replace(/([A-Z])/g, " $1")
+          .replace(/^./, (s) => s.toUpperCase());
+      }
+
+      document.getElementById("btn-mtd").onclick = () => {
+        document.getElementById("btn-mtd").classList.add("active");
+        document.getElementById("btn-ytd").classList.remove("active");
+        render("MTD");
+      };
+
+      document.getElementById("btn-ytd").onclick = () => {
+        document.getElementById("btn-ytd").classList.add("active");
+        document.getElementById("btn-mtd").classList.remove("active");
+        render("YTD");
+      };
+
+      render("MTD");
+    </script>
+  </body>
+</html>
